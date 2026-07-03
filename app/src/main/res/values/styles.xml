@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="WidgetText">
+		<item name="android:ellipsize">marquee</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:singleLine">true</item>
+		<item name="android:shadowColor">#f000</item>
+		<item name="android:shadowRadius">1.5</item>
+		<item name="android:textSize">13sp</item>
+	</style>
+
+	<style name="PickAction" parent="android:Theme.Dialog">
+		<item name="android:windowNoTitle">true</item>
+	</style>
+</resources>
