@@ -1,0 +1,127 @@
+# Android modernization plan and progress
+
+Last updated: 2026-12-29
+
+## Current status
+
+- **Assessment:** Phase 1 build migration is complete locally. The debug APK
+  has not been tested on a device; runtime modernization remains in phases 2-4.
+- **Clone:** The chosen base, `master`, is at `382bd0e` (2012-05-31). It used
+  the Eclipse-era Android build system and declared minimum API 8.
+- **Existing work:** `origin/Android11_Update` is one commit ahead of `master`
+  and adds a Gradle-based project targeting API 36 with minimum API 26 while
+  retaining the original project files. A debug APK builds successfully from an
+  isolated copy using Android Studio's JDK 21 and Gradle 8.8. The initial
+  offline build lacked cached dependencies; the subsequent online build
+  succeeded. Runtime behavior remains unverified.
+- **GitHub:** The remote is `NikoOnGit/calendarwidget`. A stored `NikoOnGit`
+  credential has been verified with `ADMIN` access. This session provides
+  `github-niko.ps1` and `git-niko.ps1` in its artifact folder for isolated
+  GitHub and Git commands. Ordinary commands still inherit the session's
+  `nhorvat-gms-development` credential; do not use them for GitHub operations.
+  Global and shared Git settings were not changed.
+- **Environment:** Java 11 is on PATH, while Android Studio supplies a working
+  JDK 21. No `gradle` or `sdkmanager` executable was found on PATH; the
+  new Gradle wrapper works. Android SDK platforms through `android-37.0` are
+  installed; `adb devices` reported no connected devices. An emulator or device
+  still needs to be verified.
+- **Platform target:** The build compiles and targets Android 17 (API 37).
+  Runtime compatibility remains to be verified. As of this assessment, Google
+  Play requires target API 36 or higher for new apps and updates.
+- **Scope:** Support Android 8 (API 26) and newer. Distribute as an APK for
+  now; Google Play is a possible future option, not the current target.
+
+## Working agreement
+
+- Work in small, reviewable steps and keep this plan and progress up to date.
+- Use one phase-named development branch per phase and do not create new
+  worktrees. This session is already a worktree; continuing in the existing
+  checkout requires a session opened there.
+- Commit only when requested, ask before each push, and identify useful commit
+  checkpoints. Create phase branches from the agreed integration point.
+- Preserve existing installations, settings, and user data. Verify package
+  identity, signing, upgrade behavior, and preferences before claiming an
+  existing installation can be updated. The agreed minimum API 26 excludes
+  devices running earlier Android versions.
+- Test relevant changes, record what remains unverified, and distinguish agent
+  verification from actions that need the user.
+
+## Phases
+
+### 1. Baseline and build migration
+
+**Status:** Build migration complete locally. GitHub branch
+`dev/01-build-baseline` was created at the selected `master` commit. This
+session's worktree remains on its existing local branch.
+
+The master-based project now uses Android Gradle Plugin 9.3.1 and Gradle 9.5.0,
+with the original Java and resource directories retained. The wrapper was
+initially reused from `Android11_Update` and regenerated for Gradle 9.5.0.
+The manifest declares exported widget receivers as required for the modern
+target. The application ID and version remain unchanged.
+
+**Evidence:** A clean debug build succeeded using Android Studio's JDK 21. APK
+metadata confirms package `de.antonwolf.agendawidget`, minimum API 26, and
+target API 37. The legacy sources and Gradle build report deprecation warnings.
+The APK is a build baseline, not a confirmed working widget: calendar runtime
+permissions and background execution still require phases 2 and 3.
+
+**Build:** Install a compatible JDK (17 or newer) and Android SDK platform 37,
+and set `JAVA_HOME` and `ANDROID_HOME` to their locations. On Windows run
+`.\gradlew.bat clean assembleDebug`; on macOS/Linux run
+`./gradlew clean assembleDebug`. Gradle downloads its configured distribution
+and dependencies when they are not cached. The debug APK is written to
+`build/outputs/apk/debug/AgendaWidget-debug.apk`.
+
+### 2. Permissions and widget setup
+
+**Proposed branch:** `dev/02-permissions-setup`
+
+Implement a current calendar runtime-permission flow, including denial and
+recovery; review widget configuration, exported components, explicit intents,
+and pending-intent mutability. Ensure a usable and informative state when
+calendar access is unavailable.
+
+**Done when:** Widget placement, permission grant/denial/regrant, configuration,
+and calendar selection are verified on supported Android versions.
+
+### 3. Reliable updates and calendar behavior
+
+**Proposed branch:** `dev/03-widget-updates`
+
+Replace or adapt legacy background service, observer, and alarm behavior to
+current Android background execution limits. Retain appropriate refresh
+behavior without promising exact timing that the platform cannot guarantee.
+Review calendar queries, recurring and all-day events, time zones, birthdays,
+and per-widget settings.
+
+**Done when:** Widget updates and event rendering work across app/process
+restarts and relevant calendar/time changes, with focused regression tests and
+documented refresh limitations.
+
+### 4. Compatibility and release readiness
+
+**Proposed branch:** `dev/04-compatibility-release`
+
+Test supported Android versions and current Android 17, including multiple
+widget sizes, launchers, device configuration changes, permission changes,
+accessibility, and localization. Fix migration regressions, run automated
+checks, and document build, installation, and any distribution requirements.
+Assess upgrade compatibility if an existing installed app is in scope.
+
+**Done when:** The agreed test matrix passes, known limitations are recorded,
+and an installable build is produced. Publication, signing, commits and pushes
+require separate authorization where applicable.
+
+## Decisions and blockers
+
+- **Agent:** Verify widget behavior on a suitable emulator or device and assess
+  upgrade compatibility, signing, and settings preservation.
+- **User:** Provide access to an appropriate test device or emulator and,
+  when available, the existing app's signing information. Do not share private
+  keys or credentials in chat.
+
+## References
+
+- [Android 17](https://developer.android.com/about/versions/17)
+- [Google Play target API requirements](https://developer.android.com/google/play/requirements/target-sdk)
