@@ -96,16 +96,22 @@ build. Lint reports the same 43 pre-existing missing-translation errors and
 45 warnings; compared with Phase 1, two pending-intent errors were resolved and
 no findings were added.
 
+On a separate Android 16 emulator with two synthetic local calendars and one
+appointment in each, both appointments appeared after permission was granted.
+Disabling one calendar hid only its appointment; the selection persisted after
+reopening settings, and re-enabling it restored the appointment.
+
 **User review:** The user installed the APK on an attached test device and
 reported that the widget looks good. Device version and specific scenarios
 were not provided.
 
-**Still unverified:** Android 8 and Android 17 devices, live calendar events,
-translated prompt text on devices, and updating an existing installation with
-its original signing key and data. Permission revocation may leave previously
-rendered content visible until the widget is tapped or updated. Reliable
-background refresh remains Phase 3 work. Do not install the debug APK over an
-existing installation without first verifying upgrade compatibility.
+**Still unverified:** Android 8 and Android 17 devices, synced real-world
+calendar events, translated prompt text on devices, and updating an existing
+installation with its original signing key and data. Permission revocation may
+leave previously rendered content visible until the widget is tapped or
+updated. Reliable background refresh remains Phase 3 work. Do not install the
+debug APK over an existing installation without first verifying upgrade
+compatibility.
 
 Implement a current calendar runtime-permission flow, including denial and
 recovery; review widget configuration, exported components, explicit intents,
