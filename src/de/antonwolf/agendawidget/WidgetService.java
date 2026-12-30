@@ -129,6 +129,22 @@ public final class WidgetService extends IntentService {
 			Log.d(TAG, "Invalid widget ID!");
 			return;
 		}
+		if (!WidgetBase.hasCalendarPermission(this)) {
+			WidgetBase.showPermissionRequired(this, widgetId);
+			return;
+		}
+		try {
+			updateWidget(intent, widgetId, manager, widgetInfo);
+		} catch (SecurityException exception) {
+			if (WidgetBase.hasCalendarPermission(this))
+				throw exception;
+			Log.w(TAG, "Calendar permission was revoked during an update", exception);
+			WidgetBase.showPermissionRequired(this, widgetId);
+		}
+	}
+
+	private void updateWidget(Intent intent, int widgetId, AppWidgetManager manager,
+			AppWidgetProviderInfo widgetInfo) {
 		computeTimeRanges();
 		final WidgetInfo info = new WidgetInfo(widgetId, this);
 		final int maxLines = Integer.parseInt(info.lines);
@@ -210,7 +226,8 @@ public final class WidgetService extends IntentService {
 			if (!event.allDay && event.endMillis < nextUpdate)
 				nextUpdate = event.endMillis;
 
-		PendingIntent pending = PendingIntent.getService(this, 0, intent, 0);
+		PendingIntent pending = PendingIntent.getService(this, 0, intent,
+				PendingIntent.FLAG_IMMUTABLE);
 		AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
 		alarmManager.cancel(pending);
 		alarmManager.set(AlarmManager.RTC, nextUpdate + 1000, pending);
@@ -284,7 +301,8 @@ public final class WidgetService extends IntentService {
 		final Intent pickAction = new Intent("pick", Uri.parse("widget://"
 				+ widgetId), this, PickActionActivity.class);
 		pickAction.putExtra(PickActionActivity.EXTRA_WIDGET_ID, widgetId);
-		return PendingIntent.getActivity(this, 0, pickAction, 0);
+		return PendingIntent.getActivity(this, 0, pickAction,
+				PendingIntent.FLAG_IMMUTABLE);
 	}
 
 	private Cursor getCursor() {

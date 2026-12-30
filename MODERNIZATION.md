@@ -1,11 +1,11 @@
 # Android modernization plan and progress
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Current status
 
-- **Assessment:** Phase 1 build migration is complete locally. The debug APK
-  has not been tested on a device; runtime modernization remains in phases 2-4.
+- **Assessment:** Phase 1 build migration is complete. Phase 2 is in progress;
+  the debug APK has not been tested on a device.
 - **Clone:** The chosen base, `master`, is at `382bd0e` (2012-05-31). It used
   the Eclipse-era Android build system and declared minimum API 8.
 - **Existing work:** `origin/Android11_Update` is one commit ahead of `master`
@@ -50,9 +50,8 @@ Last updated: 2026-12-29
 
 ### 1. Baseline and build migration
 
-**Status:** Build migration complete locally. GitHub branch
-`dev/01-build-baseline` was created at the selected `master` commit. This
-session's worktree remains on its existing local branch.
+**Status:** Build migration complete. GitHub branch `dev/01-build-baseline`
+contains the Phase 1 commit `0ded409`.
 
 The master-based project now uses Android Gradle Plugin 9.3.1 and Gradle 9.5.0,
 with the original Java and resource directories retained. The wrapper was
@@ -75,7 +74,31 @@ and dependencies when they are not cached. The debug APK is written to
 
 ### 2. Permissions and widget setup
 
-**Proposed branch:** `dev/02-permissions-setup`
+**Status:** In progress on local branch `dev/02-permissions-setup`, tracking
+the GitHub branch created from Phase 1 commit `0ded409`. No new worktree was
+created.
+
+The widget now shows an actionable calendar-access prompt when permission is
+missing. Users can grant access, decline, retry, or open app settings; granting
+access refreshes all existing widget instances. Deleting a widget no longer
+queries calendars when permission is missing, and leaves other widgets'
+preferences intact. Widget and alarm pending intents are immutable.
+
+**Agent verified:** On a newly created, isolated Android 16 emulator, widget
+placement, denial, retry, repeated denial, grant, revocation followed by a
+widget tap, recovery through app settings, and refreshing two widgets after a
+grant. A focused instrumentation test passed for deleting a widget without
+calendar access while preserving another widget's settings. Both debug APKs
+build. Lint reports the same 43 pre-existing missing-translation errors and
+45 warnings; compared with Phase 1, two pending-intent errors were resolved and
+no findings were added.
+
+**Still unverified:** Android 8 and Android 17 devices, live calendar events,
+translated prompt text on devices, and updating an existing installation with
+its original signing key and data. Permission revocation may leave previously
+rendered content visible until the widget is tapped or updated. Reliable
+background refresh remains Phase 3 work. Do not install the debug APK over an
+existing installation without first verifying upgrade compatibility.
 
 Implement a current calendar runtime-permission flow, including denial and
 recovery; review widget configuration, exported components, explicit intents,

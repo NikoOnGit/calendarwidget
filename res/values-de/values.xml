@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="calendar_permission_title">Kalenderzugriff</string>
+	<string name="calendar_permission_explanation">Erlaube den Kalenderzugriff, um Termine im Widget anzuzeigen.</string>
+	<string name="calendar_permission_denied">Für die Anzeige deiner Termine ist Kalenderzugriff erforderlich. Versuche es erneut oder erlaube den Zugriff in den App-Einstellungen.</string>
+	<string name="calendar_permission_widget">Tippe, um Kalenderzugriff zu erlauben</string>
+	<string name="calendar_permission_allow">Zugriff erlauben</string>
+	<string name="calendar_permission_settings">App-Einstellungen</string>
+	<string name="calendar_permission_not_now">Nicht jetzt</string>
 	<string name="format_yesterday">gestern</string>
 	<string name="format_today">heute</string>
 	<string name="format_tomorrow">morgen</string>

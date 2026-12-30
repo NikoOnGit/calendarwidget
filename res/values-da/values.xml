@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- This translation has been created by Claus Ørskov. Thank you very much! -->
 <resources>
+	<string name="calendar_permission_title">Kalenderadgang</string>
+	<string name="calendar_permission_explanation">Giv adgang til kalenderen for at vise dine begivenheder i widgetten.</string>
+	<string name="calendar_permission_denied">Kalenderadgang er nødvendig for at vise dine begivenheder. Prøv igen, eller tillad adgang i appens indstillinger.</string>
+	<string name="calendar_permission_widget">Tryk for at give kalenderadgang</string>
+	<string name="calendar_permission_allow">Giv adgang</string>
+	<string name="calendar_permission_settings">Appindstillinger</string>
+	<string name="calendar_permission_not_now">Ikke nu</string>
 	<string name="format_yesterday">i går</string>
 	<string name="format_today">idag</string>
 	<string name="format_tomorrow">i morgen</string>

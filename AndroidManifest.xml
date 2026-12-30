@@ -71,5 +71,6 @@
 			android:excludeFromRecents="true" />
 
 		<activity android:name=".SettingsActivity" />
+		<activity android:name=".CalendarPermissionActivity" android:exported="false" />
 	</application>
 </manifest>

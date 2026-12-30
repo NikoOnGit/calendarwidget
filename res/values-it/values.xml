@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="calendar_permission_title">Accesso al calendario</string>
+	<string name="calendar_permission_explanation">Consenti l\'accesso al calendario per mostrare gli eventi nel widget.</string>
+	<string name="calendar_permission_denied">Per mostrare gli eventi serve l\'accesso al calendario. Riprova o abilitalo nelle impostazioni dell\'app.</string>
+	<string name="calendar_permission_widget">Tocca per consentire l\'accesso al calendario</string>
+	<string name="calendar_permission_allow">Consenti accesso</string>
+	<string name="calendar_permission_settings">Impostazioni app</string>
+	<string name="calendar_permission_not_now">Non ora</string>
 	<string name="format_yesterday">ieri</string>
 	<string name="format_today">oggi</string>
 	<string name="format_tomorrow">domani</string>

@@ -23,6 +23,7 @@ package de.antonwolf.agendawidget;
 
 import java.util.Map.Entry;
 import de.antonwolf.agendawidget.WidgetInfo.CalendarPreferences;
+import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -58,7 +59,25 @@ public final class SettingsActivity extends PreferenceActivity {
 		Log.d(TAG, "SettingsActivity.onCreate(" + widgetId + ")");
 		if (-1 == widgetId)
 			return;
-		final WidgetInfo info = new WidgetInfo(widgetId, this);
+		if (!WidgetBase.hasCalendarPermission(this)) {
+			WidgetBase.showPermissionRequired(this, widgetId);
+			Intent permission = new Intent(this, CalendarPermissionActivity.class);
+			permission.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+			startActivity(permission);
+			finish();
+			return;
+		}
+		final WidgetInfo info;
+		try {
+			info = new WidgetInfo(widgetId, this);
+		} catch (SecurityException exception) {
+			if (WidgetBase.hasCalendarPermission(this))
+				throw exception;
+			Log.w(TAG, "Calendar permission was revoked while opening settings", exception);
+			WidgetBase.showPermissionRequired(this, widgetId);
+			finish();
+			return;
+		}
 
 		final PreferenceScreen screen = getPreferenceManager()
 				.createPreferenceScreen(this);
@@ -257,6 +276,10 @@ public final class SettingsActivity extends PreferenceActivity {
 		Log.d(TAG, "SettingsActivity.onPause(" + widgetId + ")");
 		if (-1 == widgetId)
 			return;
+		if (!WidgetBase.hasCalendarPermission(this)) {
+			WidgetBase.showPermissionRequired(this, widgetId);
+			return;
+		}
 
 		Intent intent = new Intent("update", Uri.parse("widget://" + widgetId),
 				this, WidgetService.class);

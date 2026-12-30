@@ -22,8 +22,8 @@
 package de.antonwolf.agendawidget;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
@@ -235,8 +235,8 @@ final class WidgetInfo {
 	}
 
 	public static void delete(Context context, int widgetId) {
-		Editor editor = PreferenceManager.getDefaultSharedPreferences(context)
-				.edit();
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		Editor editor = prefs.edit();
 		editor.remove(String.format(BIRTHDAYS_KEY, widgetId));
 		editor.remove(String.format(LINES_KEY, widgetId));
 		editor.remove(String.format(SIZE_KEY, widgetId));
@@ -247,10 +247,11 @@ final class WidgetInfo {
 		editor.remove(String.format(END_TIME_KEY, widgetId));
 		editor.remove(String.format(TWENTYFOUR_HOURS_KEY, widgetId));
 		editor.remove(String.format(DATE_FORMAT_KEY, widgetId));
-		for (final Entry<Integer, CalendarPreferences> cinfo : getCalendars(
-				context, widgetId).entrySet()) {
-			editor.remove(cinfo.getValue().key);
-		}
+		String calendarPrefix = String.format(Locale.getDefault(), "%dcalendar", widgetId);
+		for (String key : prefs.getAll().keySet())
+			if (key.startsWith(calendarPrefix)
+					&& key.substring(calendarPrefix.length()).matches("-?\\p{Nd}+"))
+				editor.remove(key);
 		editor.commit();
 	}
 

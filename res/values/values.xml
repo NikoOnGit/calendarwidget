@@ -4,6 +4,13 @@
 	<dimen name="widget_corners">8dp</dimen>
 	
 	<string name="widget_loading">Loading&#8230;</string>
+	<string name="calendar_permission_title">Calendar access</string>
+	<string name="calendar_permission_explanation">Allow calendar access to show your events in the widget.</string>
+	<string name="calendar_permission_denied">Calendar access is needed to show your events. You can try again or enable it in app settings.</string>
+	<string name="calendar_permission_widget">Tap to allow calendar access</string>
+	<string name="calendar_permission_allow">Allow access</string>
+	<string name="calendar_permission_settings">App settings</string>
+	<string name="calendar_permission_not_now">Not now</string>
 
 	<string name="format_yesterday">yesterday</string>
 	<string name="format_today">today</string>

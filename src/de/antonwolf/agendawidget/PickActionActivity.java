@@ -22,6 +22,7 @@
 package de.antonwolf.agendawidget;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -76,6 +77,15 @@ public final class PickActionActivity extends Activity {
 		Log.d(TAG, "PickActionActivity.onCreate(" + widgetId + ")");
 		if (widgetId == -1)
 			return;
+
+		if (!WidgetBase.hasCalendarPermission(this)) {
+			WidgetBase.showPermissionRequired(this, widgetId);
+			Intent permission = new Intent(this, CalendarPermissionActivity.class);
+			permission.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+			startActivity(permission);
+			finish();
+			return;
+		}
 
 		setContentView(R.layout.pick_action);
 
