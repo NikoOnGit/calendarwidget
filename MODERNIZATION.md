@@ -125,6 +125,20 @@ behavior without promising exact timing that the platform cannot guarantee.
 Review calendar queries, recurring and all-day events, time zones, birthdays,
 and per-widget settings.
 
+**Investigation:** Widget updates currently start an `IntentService` directly,
+including from widget broadcasts. Android 8 and later restrict background
+services, so these requests can fail when the app is idle. Calendar change
+observers exist only while the app process remains alive. The existing
+per-widget alarm is inexact, and all widget providers request a four-hour
+periodic update. Refresh behavior after process death, restart, calendar
+changes, and time-zone changes still needs implementation and device testing;
+the periodic update alone is not evidence that these cases work.
+
+**Decision for review:** A system-scheduled job is a candidate for replacing
+the background service, but its scheduling, calendar change triggers, power
+limitations, and multi-widget behavior must be verified before choosing the
+final approach. No exact refresh timing is promised.
+
 **Done when:** Widget updates and event rendering work across app/process
 restarts and relevant calendar/time changes, with focused regression tests and
 documented refresh limitations.
@@ -162,4 +176,5 @@ require separate authorization where applicable.
 ## References
 
 - [Android 17](https://developer.android.com/about/versions/17)
+- [Android background execution limits](https://developer.android.com/about/versions/oreo/background)
 - [Google Play target API requirements](https://developer.android.com/google/play/requirements/target-sdk)
