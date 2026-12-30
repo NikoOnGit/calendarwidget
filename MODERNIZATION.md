@@ -5,7 +5,8 @@ Last updated: 2026-12-30
 ## Current status
 
 - **Assessment:** Phase 1 build migration is complete. Phase 2 is in progress;
-  the debug APK has not been tested on a device.
+  the user reports that the debug APK is installed on a test device and the
+  widget looks good.
 - **Clone:** The chosen base, `master`, is at `382bd0e` (2012-05-31). It used
   the Eclipse-era Android build system and declared minimum API 8.
 - **Existing work:** `origin/Android11_Update` is one commit ahead of `master`
@@ -39,6 +40,8 @@ Last updated: 2026-12-30
   checkout requires a session opened there.
 - Commit only when requested, ask before each push, and identify useful commit
   checkpoints. Create phase branches from the agreed integration point.
+- For the current unattended work, the user authorized commits and pushes
+  when useful, and autonomous decisions to be recorded for later review.
 - Preserve existing installations, settings, and user data. Verify package
   identity, signing, upgrade behavior, and preferences before claiming an
   existing installation can be updated. The agreed minimum API 26 excludes
@@ -93,6 +96,10 @@ build. Lint reports the same 43 pre-existing missing-translation errors and
 45 warnings; compared with Phase 1, two pending-intent errors were resolved and
 no findings were added.
 
+**User review:** The user installed the APK on an attached test device and
+reported that the widget looks good. Device version and specific scenarios
+were not provided.
+
 **Still unverified:** Android 8 and Android 17 devices, live calendar events,
 translated prompt text on devices, and updating an existing installation with
 its original signing key and data. Permission revocation may leave previously
@@ -135,6 +142,14 @@ Assess upgrade compatibility if an existing installed app is in scope.
 **Done when:** The agreed test matrix passes, known limitations are recorded,
 and an installable build is produced. Publication, signing, commits and pushes
 require separate authorization where applicable.
+
+## Feature ideas
+
+- **Shared-calendar event colors:** Reflect individual appointment colors in
+  the widget so people can distinguish their appointments within a shared
+  calendar, rather than showing only the calendar's color. Investigate whether
+  the calendar provider exposes those colors and agree on the display and
+  fallback behavior before implementation.
 
 ## Decisions and blockers
 
