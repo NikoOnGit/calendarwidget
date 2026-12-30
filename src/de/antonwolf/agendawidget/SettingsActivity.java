@@ -21,6 +21,7 @@
  */
 package de.antonwolf.agendawidget;
 
+import java.util.Arrays;
 import java.util.Map.Entry;
 import de.antonwolf.agendawidget.WidgetInfo.CalendarPreferences;
 import android.appwidget.AppWidgetManager;
@@ -190,6 +191,44 @@ public final class SettingsActivity extends PreferenceActivity {
 		calendarColor.setSummaryOff(R.string.settings_calendar_color_hide);
 		display.addPreference(calendarColor);
 
+		final ListPreference holidayColor = new ListPreference(this);
+		holidayColor.setTitle(R.string.settings_holiday_color);
+		holidayColor.setKey(info.holidayColorKey);
+		final String[] holidayColorEntries = getResources().getStringArray(
+				R.array.settings_holiday_color_entries);
+		final String[] holidayColorValues = getResources().getStringArray(
+				R.array.settings_holiday_color_values);
+		if (holidayColorEntries.length != holidayColorValues.length)
+			throw new IllegalStateException("Holiday color labels and values differ");
+		holidayColor.setEntries(holidayColorEntries);
+		holidayColor.setEntryValues(holidayColorValues);
+		holidayColor.setDefaultValue(info.holidayColorDefault);
+		int selectedHolidayColor = Arrays.asList(holidayColorValues).indexOf(
+				info.holidayColorValue);
+		if (selectedHolidayColor < 0)
+			throw new IllegalStateException("Unknown holiday color: "
+					+ info.holidayColorValue);
+		holidayColor.setSummary(getResources().getString(
+				R.string.settings_holiday_color_summary,
+				holidayColorEntries[selectedHolidayColor]));
+		holidayColor.setOnPreferenceChangeListener(
+				new OnPreferenceChangeListener() {
+					@Override
+					public boolean onPreferenceChange(Preference preference,
+							Object newValue) {
+						int colorIndex = Arrays.asList(holidayColorValues)
+								.indexOf(newValue);
+						if (colorIndex < 0)
+							throw new IllegalArgumentException(
+									"Unknown holiday color: " + newValue);
+						preference.setSummary(getResources().getString(
+								R.string.settings_holiday_color_summary,
+								holidayColorEntries[colorIndex]));
+						return true;
+					}
+				});
+		display.addPreference(holidayColor);
+
 		final ListPreference dateFormat = new ListPreference(this);
 		dateFormat.setTitle(R.string.settings_date_format);
 		dateFormat.setKey(info.dateFormatKey);
@@ -257,6 +296,19 @@ public final class SettingsActivity extends PreferenceActivity {
 					R.string.settings_calendars_hide,
 					cinfo.getValue().displayName));
 			calendars.addPreference(calendar);
+
+			final CheckBoxPreference holidayCalendar = new CheckBoxPreference(
+					this);
+			holidayCalendar.setDefaultValue(cinfo.getValue().holidayDefault);
+			holidayCalendar.setKey(cinfo.getValue().holidayKey);
+			holidayCalendar.setTitle(getResources().getString(
+					R.string.settings_holiday_calendar,
+					cinfo.getValue().displayName));
+			holidayCalendar.setSummaryOn(
+					R.string.settings_holiday_calendar_show);
+			holidayCalendar.setSummaryOff(
+					R.string.settings_holiday_calendar_hide);
+			calendars.addPreference(holidayCalendar);
 		}
 	}
 
@@ -281,9 +333,6 @@ public final class SettingsActivity extends PreferenceActivity {
 			return;
 		}
 
-		Intent intent = new Intent("update", Uri.parse("widget://" + widgetId),
-				this, WidgetService.class);
-		Log.d(TAG, "Sending " + intent);
-		startService(intent);
+		WidgetUpdateScheduler.requestRefresh(this);
 	}
 }

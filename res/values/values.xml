@@ -114,9 +114,30 @@
 		<item>Hide</item>
 	</string-array>
 	
-	<string name="settings_calendar_color">Show calendar color</string>
-	<string name="settings_calendar_color_show">Display color next to events.</string>
-	<string name="settings_calendar_color_hide">Do not display calendar color.</string>
+	<string name="settings_calendar_color">Show event colors</string>
+	<string name="settings_calendar_color_show">Display event color next to events.</string>
+	<string name="settings_calendar_color_hide">Do not display event colors.</string>
+	<string name="settings_holiday_color">Holiday color</string>
+	<string name="settings_holiday_color_summary">Color for selected holiday calendars: %s</string>
+	<string name="settings_holiday_calendar">Use holiday color for %s</string>
+	<string name="settings_holiday_calendar_show">Events from this calendar use the selected holiday color.</string>
+	<string name="settings_holiday_calendar_hide">Events from this calendar use their event or calendar color.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Red</item>
+		<item>Orange</item>
+		<item>Yellow</item>
+		<item>Green</item>
+		<item>Blue</item>
+		<item>Purple</item>
+	</string-array>
+	<string-array name="settings_holiday_color_values">
+		<item>#E53935</item>
+		<item>#FB8C00</item>
+		<item>#FDD835</item>
+		<item>#43A047</item>
+		<item>#1E88E5</item>
+		<item>#8E24AA</item>
+	</string-array>
 
 	<string name="settings_tommorow_yesterday">\"tomorrow\" and \"yesterday\"</string>
 	<string name="settings_tommorow_yesterday_yes">Special display for tomorrow and yesterday.</string>

@@ -2,7 +2,20 @@
 <resources>
     <string name="format_date">SLASH_DAY_MONTH</string>
     
-	<string name="settings_calendar_color">Show calendar colour</string>
-	<string name="settings_calendar_color_show">Display colour next to events</string>
-	<string name="settings_calendar_color_hide">Calendar colour is not displayed</string>
+	<string name="settings_calendar_color">Show event colours</string>
+	<string name="settings_calendar_color_show">Display event colour next to events.</string>
+	<string name="settings_calendar_color_hide">Do not display event colours.</string>
+	<string name="settings_holiday_color">Holiday colour</string>
+	<string name="settings_holiday_color_summary">Colour for selected holiday calendars: %s</string>
+	<string name="settings_holiday_calendar">Use holiday colour for %s</string>
+	<string name="settings_holiday_calendar_show">Events from this calendar use the selected holiday colour.</string>
+	<string name="settings_holiday_calendar_hide">Events from this calendar use their event or calendar colour.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Red</item>
+		<item>Orange</item>
+		<item>Yellow</item>
+		<item>Green</item>
+		<item>Blue</item>
+		<item>Purple</item>
+	</string-array>
 </resources>

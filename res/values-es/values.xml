@@ -85,9 +85,22 @@
         <item>Ocultar</item>
     </string-array>
 
-    <string name="settings_calendar_color">Color del calendario</string>
-    <string name="settings_calendar_color_show">Muestra el color del calendario junto al evento.</string>
-    <string name="settings_calendar_color_hide">Oculta el color del calendario.</string>
+    <string name="settings_calendar_color">Mostrar colores de eventos</string>
+    <string name="settings_calendar_color_show">Mostrar el color del evento junto a los eventos.</string>
+    <string name="settings_calendar_color_hide">No mostrar los colores de los eventos.</string>
+    <string name="settings_holiday_color">Color de festivos</string>
+    <string name="settings_holiday_color_summary">Color para los calendarios de festivos seleccionados: %s</string>
+    <string name="settings_holiday_calendar">Usar color de festivo para %s</string>
+    <string name="settings_holiday_calendar_show">Los eventos de este calendario usan el color de festivo seleccionado.</string>
+    <string name="settings_holiday_calendar_hide">Los eventos de este calendario usan su color de evento o de calendario.</string>
+    <string-array name="settings_holiday_color_entries">
+        <item>Rojo</item>
+        <item>Naranja</item>
+        <item>Amarillo</item>
+        <item>Verde</item>
+        <item>Azul</item>
+        <item>Morado</item>
+    </string-array>
     <string name="settings_tommorow_yesterday">\"Ayer\" y \"Mañana\"</string>
     <string name="settings_tommorow_yesterday_yes">Muestra \"ayer\" y \"mañana\"</string>
     <string name="settings_tommorow_yesterday_no">Oculta \"ayer\" y \"mañana\"</string>

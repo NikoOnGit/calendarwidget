@@ -88,9 +88,22 @@
 		<item>Skjul</item>
 	</string-array>
 
-	<string name="settings_calendar_color">Vis kalenderfarve</string>
-	<string name="settings_calendar_color_show">Farven vises ved begivenheden.</string>
-	<string name="settings_calendar_color_hide">Kalenderens farve vises ikke.</string>
+	<string name="settings_calendar_color">Vis begivenhedsfarver</string>
+	<string name="settings_calendar_color_show">Vis begivenhedens farve ved begivenheden.</string>
+	<string name="settings_calendar_color_hide">Vis ikke begivenhedsfarver.</string>
+	<string name="settings_holiday_color">Helligdagsfarve</string>
+	<string name="settings_holiday_color_summary">Farve for valgte helligdagskalendere: %s</string>
+	<string name="settings_holiday_calendar">Brug helligdagsfarve for %s</string>
+	<string name="settings_holiday_calendar_show">Begivenheder fra denne kalender bruger den valgte helligdagsfarve.</string>
+	<string name="settings_holiday_calendar_hide">Begivenheder fra denne kalender bruger deres begivenheds- eller kalenderfarve.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Rød</item>
+		<item>Orange</item>
+		<item>Gul</item>
+		<item>Grøn</item>
+		<item>Blå</item>
+		<item>Lilla</item>
+	</string-array>
 
 	<string name="settings_tommorow_yesterday">\"i morgen\" og \"i går\"</string>
 	<string name="settings_tommorow_yesterday_yes">Særlig visning for i morgen og i går.</string>

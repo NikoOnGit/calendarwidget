@@ -24,24 +24,35 @@ public class WidgetInfoTest {
 		int deletedId = 1900000001;
 		String deletedLines = deletedId + "lines";
 		String deletedCalendar = deletedId + "calendar42";
+		String deletedHolidayCalendar = deletedId + "holidayCalendar42";
+		String deletedHolidayColor = deletedId + "holidayColor";
 		String otherCalendar = "1900000002calendar42";
+		String otherHolidayCalendar = "1900000002holidayCalendar42";
 		String otherColor = "1900000002calendarColor";
 		try {
 			assertTrue(prefs.edit().putString(deletedLines, "7")
 					.putBoolean(deletedCalendar, false)
+					.putBoolean(deletedHolidayCalendar, true)
+					.putString(deletedHolidayColor, "#8E24AA")
 					.putBoolean(otherCalendar, false)
+					.putBoolean(otherHolidayCalendar, true)
 					.putBoolean(otherColor, true).commit());
 
 			WidgetInfo.delete(context, deletedId);
 
 			assertFalse(prefs.contains(deletedLines));
 			assertFalse(prefs.contains(deletedCalendar));
+			assertFalse(prefs.contains(deletedHolidayCalendar));
+			assertFalse(prefs.contains(deletedHolidayColor));
 			assertTrue(prefs.contains(otherCalendar));
 			assertFalse(prefs.getBoolean(otherCalendar, true));
+			assertTrue(prefs.getBoolean(otherHolidayCalendar, false));
 			assertTrue(prefs.getBoolean(otherColor, false));
 		} finally {
 			prefs.edit().remove(deletedLines).remove(deletedCalendar)
-					.remove(otherCalendar).remove(otherColor).commit();
+					.remove(deletedHolidayCalendar).remove(deletedHolidayColor)
+					.remove(otherCalendar).remove(otherHolidayCalendar)
+					.remove(otherColor).commit();
 		}
 	}
 }

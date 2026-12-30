@@ -4,9 +4,9 @@ Last updated: 2026-12-30
 
 ## Current status
 
-- **Assessment:** Phase 1 build migration is complete. Phase 2 is in progress;
-  the user reports that the debug APK is installed on a test device and the
-  widget looks good.
+- **Assessment:** Phase 1 build migration and Phase 2 permissions/setup are
+  implemented. The user reports that the debug APK is installed on a test
+  device and the widget looks good. Phase 3 is in progress on `dev/wip`.
 - **Clone:** The chosen base, `master`, is at `382bd0e` (2012-05-31). It used
   the Eclipse-era Android build system and declared minimum API 8.
 - **Existing work:** `origin/Android11_Update` is one commit ahead of `master`
@@ -15,17 +15,13 @@ Last updated: 2026-12-30
   isolated copy using Android Studio's JDK 21 and Gradle 8.8. The initial
   offline build lacked cached dependencies; the subsequent online build
   succeeded. Runtime behavior remains unverified.
-- **GitHub:** The remote is `NikoOnGit/calendarwidget`. A stored `NikoOnGit`
-  credential has been verified with `ADMIN` access. This session provides
-  `github-niko.ps1` and `git-niko.ps1` in its artifact folder for isolated
-  GitHub and Git commands. Ordinary commands still inherit the session's
-  `nhorvat-gms-development` credential; do not use them for GitHub operations.
-  Global and shared Git settings were not changed.
-- **Environment:** Java 11 is on PATH, while Android Studio supplies a working
-  JDK 21. No `gradle` or `sdkmanager` executable was found on PATH; the
-  new Gradle wrapper works. Android SDK platforms through `android-37.0` are
-  installed; `adb devices` reported no connected devices. An emulator or device
-  still needs to be verified.
+- **GitHub:** The remote is `NikoOnGit/calendarwidget`. Earlier work was
+  local-only; the user subsequently authorized a commit and push to `dev/wip`.
+- **Environment:** Java 11 is on PATH; Android Studio's JDK 21 at
+  `C:\Program Files\Android\openjdk\jdk-21.0.8` was used for builds. No
+  `gradle` or `sdkmanager` executable was found on PATH; the Gradle wrapper
+  works. Android SDK platforms through `android-37.0` are installed. An
+  Android 16 (API 36) emulator was connected for Phase 3 instrumentation tests.
 - **Platform target:** The build compiles and targets Android 17 (API 37).
   Runtime compatibility remains to be verified. As of this assessment, Google
   Play requires target API 36 or higher for new apps and updates.
@@ -35,13 +31,10 @@ Last updated: 2026-12-30
 ## Working agreement
 
 - Work in small, reviewable steps and keep this plan and progress up to date.
-- Use one phase-named development branch per phase and do not create new
-  worktrees. This session is already a worktree; continuing in the existing
-  checkout requires a session opened there.
-- Commit only when requested, ask before each push, and identify useful commit
-  checkpoints. Create phase branches from the agreed integration point.
-- For the current unattended work, the user authorized commits and pushes
-  when useful, and autonomous decisions to be recorded for later review.
+- Continue on the user-selected `dev/wip` branch in the existing checkout; do
+  not create worktrees or branches.
+- The user authorized committing and pushing this work to `dev/wip`. Use only
+  the NikoOnGit account and commit identity; do not change global Git settings.
 - Preserve existing installations, settings, and user data. Verify package
   identity, signing, upgrade behavior, and preferences before claiming an
   existing installation can be updated. The agreed minimum API 26 excludes
@@ -66,7 +59,8 @@ target. The application ID and version remain unchanged.
 metadata confirms package `de.antonwolf.agendawidget`, minimum API 26, and
 target API 37. The legacy sources and Gradle build report deprecation warnings.
 The APK is a build baseline, not a confirmed working widget: calendar runtime
-permissions and background execution still require phases 2 and 3.
+permissions are covered by Phase 2, while refresh reliability continues in
+Phase 3.
 
 **Build:** Install a compatible JDK (17 or newer) and Android SDK platform 37,
 and set `JAVA_HOME` and `ANDROID_HOME` to their locations. On Windows run
@@ -77,15 +71,16 @@ and dependencies when they are not cached. The debug APK is written to
 
 ### 2. Permissions and widget setup
 
-**Status:** In progress on local branch `dev/02-permissions-setup`, tracking
-the GitHub branch created from Phase 1 commit `0ded409`. No new worktree was
-created.
+**Status:** Implemented in the Phase 2 commits through `56ed29e` on
+`dev/wip`; `dev/02-permissions-setup` and `origin/dev/02-permissions-setup`
+also point at the completed work.
 
 The widget now shows an actionable calendar-access prompt when permission is
 missing. Users can grant access, decline, retry, or open app settings; granting
 access refreshes all existing widget instances. Deleting a widget no longer
 queries calendars when permission is missing, and leaves other widgets'
-preferences intact. Widget and alarm pending intents are immutable.
+preferences intact. Widget pending intents are immutable; the event alarm path
+was replaced during Phase 3.
 
 **Agent verified:** On a newly created, isolated Android 16 emulator, widget
 placement, denial, retry, repeated denial, grant, revocation followed by a
@@ -109,9 +104,9 @@ were not provided.
 calendar events, translated prompt text on devices, and updating an existing
 installation with its original signing key and data. Permission revocation may
 leave previously rendered content visible until the widget is tapped or
-updated. Reliable background refresh remains Phase 3 work. Do not install the
-debug APK over an existing installation without first verifying upgrade
-compatibility.
+updated. Additional background refresh verification remains Phase 3 work. Do
+not install the debug APK over an existing installation without first
+verifying upgrade compatibility.
 
 Implement a current calendar runtime-permission flow, including denial and
 recovery; review widget configuration, exported components, explicit intents,
@@ -123,27 +118,63 @@ and calendar selection are verified on supported Android versions.
 
 ### 3. Reliable updates and calendar behavior
 
-**Proposed branch:** `dev/03-widget-updates`
+**Status:** In progress on the existing `dev/wip` branch, as requested.
 
-Replace or adapt legacy background service, observer, and alarm behavior to
-current Android background execution limits. Retain appropriate refresh
-behavior without promising exact timing that the platform cannot guarantee.
-Review calendar queries, recurring and all-day events, time zones, birthdays,
-and per-widget settings.
+**Implemented locally (2026-12-30):**
 
-**Investigation:** Widget updates currently start an `IntentService` directly,
-including from widget broadcasts. Android 8 and later restrict background
-services, so these requests can fail when the app is idle. Calendar change
-observers exist only while the app process remains alive. The existing
-per-widget alarm is inexact, and all widget providers request a four-hour
-periodic update. Refresh behavior after process death, restart, calendar
-changes, and time-zone changes still needs implementation and device testing;
-the periodic update alone is not evidence that these cases work.
+- Replaced the background `IntentService` with a `JobService`; widget
+  broadcasts, settings changes, and permission grants now schedule a refresh
+  job rather than starting a background service directly.
+- Replaced the process-lifetime calendar `ContentObserver` with a
+  `JobScheduler` content trigger on `content://com.android.calendar`, debounced
+  by 30 seconds and capped at a 5-minute delay.
+- Replaced event-end alarms that started a service with a scheduled job. Each
+  refresh updates all widgets and schedules the earliest next event boundary
+  across them; the platform may run it later than requested.
+- The first refresh cancels legacy service alarms for installed widgets.
+- A private manifest receiver requests a refresh after boot, date changes, and
+  wall-clock/time-zone changes so event times can be recalculated.
+- Calendar instances now request the event-specific `eventColor` column when
+  available. A missing or null event color falls back to the existing calendar
+  color; providers that reject the optional column are queried again without
+  it. Color is display metadata, not a person identifier.
+- Each widget can independently mark calendars as holiday calendars and choose
+  a holiday color (red, orange, yellow, green, blue, or purple). For marked
+  calendars that widget uses its chosen holiday color; otherwise event-specific
+  provider color and then calendar color are used. Existing event-color
+  visibility remains a separate setting.
 
-**Decision for review:** A system-scheduled job is a candidate for replacing
-the background service, but its scheduling, calendar change triggers, power
-limitations, and multi-widget behavior must be verified before choosing the
-final approach. No exact refresh timing is promised.
+**Decisions for review:** Use three app-wide job IDs for immediate refresh,
+calendar changes, and next-event time. A job refreshes all current widgets so a
+single timer can target the earliest relevant event. Do not promise exact
+refresh timing. Jobs are not persisted across device reboot; the new boot and
+clock-change receiver requests rescheduling, but that recovery path has not been
+verified end-to-end.
+
+**Agent verified:** `connectedDebugAndroidTest` passed all eight tests on the
+Android 16 API 36 emulator, covering job configuration, calendar-change
+trigger URI, receiver declaration, holiday/event/calendar color precedence,
+and widget-preference preservation. The connected test task also targeted the
+attached SM-T630; its permission-dependent test was skipped because calendar
+permission was already granted. Gradle installed/updated the debug and
+instrumentation APKs there; no uninstall was performed. Do not repeat
+multi-device instrumentation without explicitly limiting the target to the
+emulator. Subsequent source-only cleanup made preference-key formatting
+locale-invariant and changed opaque color literals to equivalent six-digit RGB
+form; instrumentation was not rerun after that cleanup.
+
+`lintDebug` reports 43 existing missing-translation errors and 44 warnings,
+unchanged from the prior Phase 3 lint run. The latest combined lint/build
+command stopped at lint before `assembleDebug`; the separate
+`assembleDebug` task then succeeded. The resulting debug APK is
+`build/outputs/apk/debug/AgendaWidget-debug.apk` (996,298 bytes).
+
+**Still unverified:** End-to-end JobScheduler execution and calendar-provider
+change delivery with an installed widget; process death and reboot recovery;
+provider-specific event colors on real synced calendars; recurring/all-day
+events and time-zone changes; birthdays and per-widget settings; Android 8 and
+Android 17 devices; and upgrades of an existing installation with its original
+signing key and preferences. No existing installation was uninstalled.
 
 **Done when:** Widget updates and event rendering work across app/process
 restarts and relevant calendar/time changes, with focused regression tests and
@@ -151,7 +182,7 @@ documented refresh limitations.
 
 ### 4. Compatibility and release readiness
 
-**Proposed branch:** `dev/04-compatibility-release`
+Continue Phase 4 on the user-selected `dev/wip` branch.
 
 Test supported Android versions and current Android 17, including multiple
 widget sizes, launchers, device configuration changes, permission changes,
@@ -163,21 +194,25 @@ Assess upgrade compatibility if an existing installed app is in scope.
 and an installable build is produced. Publication, signing, commits and pushes
 require separate authorization where applicable.
 
-## Feature ideas
+## Feature status
 
-- **Shared-calendar event colors:** Reflect individual appointment colors in
-  the widget so people can distinguish their appointments within a shared
-  calendar, rather than showing only the calendar's color. Investigate whether
-  the calendar provider exposes those colors and agree on the display and
-  fallback behavior before implementation.
+- **Shared-calendar event colors:** Implemented locally using event-specific
+  provider colors when available, with calendar color as fallback. Real
+  provider/device validation remains pending; colors do not identify people.
+- **Holiday calendar colors:** Implemented locally per widget with independent
+  calendar selection and a six-color palette. Holiday color takes precedence
+  for events from selected calendars. Automated precedence and preference
+  cleanup tests passed; actual holiday-calendar settings and rendering remain
+  unverified end-to-end.
 
 ## Decisions and blockers
 
-- **Agent:** Verify widget behavior on a suitable emulator or device and assess
-  upgrade compatibility, signing, and settings preservation.
-- **User:** Provide access to an appropriate test device or emulator and,
-  when available, the existing app's signing information. Do not share private
-  keys or credentials in chat.
+- **Agent:** Continue verifying widget refresh and compatibility behavior on
+  available emulators; report where real devices or existing installations
+  require user review.
+- **User review:** If an upgrade of an existing installation is needed, verify
+  package signing compatibility and preserved settings first. Never request or
+  share private signing keys.
 
 ## References
 

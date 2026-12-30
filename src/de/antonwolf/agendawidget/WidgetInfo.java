@@ -32,6 +32,7 @@ import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.res.Resources;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.preference.PreferenceManager;
@@ -47,6 +48,9 @@ final class WidgetInfo {
 
 		public final boolean enabledDefault = true;
 		public final boolean enabled;
+		public final String holidayKey;
+		public final boolean holidayDefault = false;
+		public final boolean holiday;
 
 		private CalendarPreferences(SharedPreferences prefs, int widgetId,
 				int calendarId, String displayName, int color) {
@@ -54,8 +58,12 @@ final class WidgetInfo {
 			this.color = color;
 			this.displayName = displayName;
 
-			key = String.format(CALENDARS_KEY, widgetId, calendarId);
+			key = String.format(Locale.ROOT, CALENDARS_KEY, widgetId,
+					calendarId);
 			enabled = prefs.getBoolean(key, enabledDefault);
+			holidayKey = String.format(Locale.ROOT, HOLIDAY_CALENDAR_KEY,
+					widgetId, calendarId);
+			holiday = prefs.getBoolean(holidayKey, holidayDefault);
 		}
 	}
 
@@ -109,6 +117,12 @@ final class WidgetInfo {
 	public final String calendarColorKey;
 	private static final String CALENDAR_COLOR_KEY = "%dcalendarColor";
 
+	public final String holidayColorValue;
+	public final int holidayColor;
+	public final String holidayColorDefault = "#8E24AA";
+	public final String holidayColorKey;
+	private static final String HOLIDAY_COLOR_KEY = "%dholidayColor";
+
 	public final boolean tomorrowYesterday;
 	public final boolean tomorrowYesterdayDefault = true;
 	public final String tomorrowYesterdayKey;
@@ -136,6 +150,7 @@ final class WidgetInfo {
 
 	public final Map<Integer, CalendarPreferences> calendars;
 	private static final String CALENDARS_KEY = "%dcalendar%d";
+	private static final String HOLIDAY_CALENDAR_KEY = "%dholidayCalendar%d";
 
 	public WidgetInfo(int widgetId, Context context) {
 		this.widgetId = widgetId;
@@ -176,6 +191,12 @@ final class WidgetInfo {
 		calendarColorKey = String.format(CALENDAR_COLOR_KEY, widgetId);
 		calendarColor = prefs
 				.getBoolean(calendarColorKey, calendarColorDefault);
+
+		holidayColorKey = String.format(Locale.ROOT, HOLIDAY_COLOR_KEY,
+				widgetId);
+		holidayColorValue = prefs.getString(holidayColorKey,
+				holidayColorDefault);
+		holidayColor = Color.parseColor(holidayColorValue);
 
 		tomorrowYesterdayKey = String.format(TOMORROW_YESTERDAY_KEY, widgetId);
 		tomorrowYesterday = prefs.getBoolean(tomorrowYesterdayKey,
@@ -242,6 +263,7 @@ final class WidgetInfo {
 		editor.remove(String.format(SIZE_KEY, widgetId));
 		editor.remove(String.format(OPACITY_KEY, widgetId));
 		editor.remove(String.format(CALENDAR_COLOR_KEY, widgetId));
+		editor.remove(String.format(HOLIDAY_COLOR_KEY, widgetId));
 		editor.remove(String.format(TOMORROW_YESTERDAY_KEY, widgetId));
 		editor.remove(String.format(WEEKDAY_KEY, widgetId));
 		editor.remove(String.format(END_TIME_KEY, widgetId));
@@ -251,6 +273,13 @@ final class WidgetInfo {
 		for (String key : prefs.getAll().keySet())
 			if (key.startsWith(calendarPrefix)
 					&& key.substring(calendarPrefix.length()).matches("-?\\p{Nd}+"))
+				editor.remove(key);
+		String holidayCalendarPrefix = String.format(Locale.getDefault(),
+				"%dholidayCalendar", widgetId);
+		for (String key : prefs.getAll().keySet())
+			if (key.startsWith(holidayCalendarPrefix)
+					&& key.substring(holidayCalendarPrefix.length()).matches(
+							"-?\\p{Nd}+"))
 				editor.remove(key);
 		editor.commit();
 	}

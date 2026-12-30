@@ -91,11 +91,22 @@
 		<item>Masquer</item>
 	</string-array>
 
-	<string name="settings_calendar_color">Affichage de couleur du calendrier</string>
-	<string name="settings_calendar_color_show">Afficher le couleur à côté des événements.
-	</string>
-	<string name="settings_calendar_color_hide">Le couleur du calendrier n\'est pas affichée.
-	</string>
+	<string name="settings_calendar_color">Afficher les couleurs des événements</string>
+	<string name="settings_calendar_color_show">Afficher la couleur de l\'événement à côté des événements.</string>
+	<string name="settings_calendar_color_hide">Ne pas afficher les couleurs des événements.</string>
+	<string name="settings_holiday_color">Couleur des jours fériés</string>
+	<string name="settings_holiday_color_summary">Couleur des calendriers de jours fériés sélectionnés : %s</string>
+	<string name="settings_holiday_calendar">Utiliser la couleur des jours fériés pour %s</string>
+	<string name="settings_holiday_calendar_show">Les événements de ce calendrier utilisent la couleur des jours fériés sélectionnée.</string>
+	<string name="settings_holiday_calendar_hide">Les événements de ce calendrier conservent leur couleur d\'événement ou de calendrier.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Rouge</item>
+		<item>Orange</item>
+		<item>Jaune</item>
+		<item>Vert</item>
+		<item>Bleu</item>
+		<item>Violet</item>
+	</string-array>
 
 	<string name="settings_tommorow_yesterday">«demain» et «hier»</string>
 	<string name="settings_tommorow_yesterday_yes">Marquer les événements de demain et d\'hier comme

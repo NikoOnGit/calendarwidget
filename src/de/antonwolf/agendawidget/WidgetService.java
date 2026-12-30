@@ -23,21 +23,23 @@ package de.antonwolf.agendawidget;
 
 import java.util.ArrayList;
 import java.util.Formatter;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import android.app.AlarmManager;
-import android.app.IntentService;
 import android.app.PendingIntent;
+import android.app.job.JobParameters;
+import android.app.job.JobService;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
-import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
+import android.provider.CalendarContract;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.format.DateUtils;
@@ -48,7 +50,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
-public final class WidgetService extends IntentService {
+public final class WidgetService extends JobService {
 	private final static class Event {
 		public boolean allDay = false;
 		public int color;
@@ -77,7 +79,19 @@ public final class WidgetService extends IntentService {
 	}
 
 	private static final String TAG = "AgendaWidget";
-	private static final String THEAD_NAME = "WidgetServiceThead";
+	private static final Object UPDATE_LOCK = new Object();
+	private final Object workerLock = new Object();
+	private final Map<Integer, Thread> workers = new HashMap<Integer, Thread>();
+
+	private static final class UpdateSummary {
+		final boolean hasWidgets;
+		final long nextUpdate;
+
+		UpdateSummary(boolean hasWidgets, long nextUpdate) {
+			this.hasWidgets = hasWidgets;
+			this.nextUpdate = nextUpdate;
+		}
+	}
 
 	private static long yesterdayStart;
 	private static long todayStart;
@@ -112,39 +126,115 @@ public final class WidgetService extends IntentService {
 	private final static Pattern IS_EMPTY_PATTERN = Pattern.compile("^\\s*$");
 	private final static int DATETIME_COLOR = 0xb8ffffff;
 
-	public WidgetService() {
-		super(THEAD_NAME);
+	@Override
+	public boolean onStartJob(final JobParameters params) {
+		final int jobId = params.getJobId();
+		if (jobId != WidgetUpdateScheduler.JOB_REFRESH
+				&& jobId != WidgetUpdateScheduler.JOB_CALENDAR_CHANGES
+				&& jobId != WidgetUpdateScheduler.JOB_EVENT_TIME)
+			return false;
+
+		final Thread worker = new Thread(new Runnable() {
+			@Override
+			public void run() {
+				handleJob(params);
+			}
+		}, "WidgetUpdate-" + jobId);
+		synchronized (workerLock) {
+			if (workers.containsKey(jobId))
+				return false;
+			workers.put(jobId, worker);
+		}
+		worker.start();
+		return true;
 	}
 
 	@Override
-	protected synchronized void onHandleIntent(final Intent intent) {
-		Log.d(TAG, "Handling " + intent);
-
-		final int widgetId = Integer.parseInt(intent.getData().getHost());
-		final AppWidgetManager manager = AppWidgetManager.getInstance(this);
-		final AppWidgetProviderInfo widgetInfo = manager
-				.getAppWidgetInfo(widgetId);
-
-		if (null == widgetInfo) {
-			Log.d(TAG, "Invalid widget ID!");
-			return;
+	public boolean onStopJob(JobParameters params) {
+		synchronized (workerLock) {
+			Thread worker = workers.remove(params.getJobId());
+			if (worker != null)
+				worker.interrupt();
 		}
-		if (!WidgetBase.hasCalendarPermission(this)) {
-			WidgetBase.showPermissionRequired(this, widgetId);
-			return;
-		}
+		return true;
+	}
+
+	private void handleJob(JobParameters params) {
+		final int jobId = params.getJobId();
+		final Thread worker = Thread.currentThread();
+		UpdateSummary summary = null;
+		boolean retry = false;
 		try {
-			updateWidget(intent, widgetId, manager, widgetInfo);
-		} catch (SecurityException exception) {
-			if (WidgetBase.hasCalendarPermission(this))
-				throw exception;
-			Log.w(TAG, "Calendar permission was revoked during an update", exception);
-			WidgetBase.showPermissionRequired(this, widgetId);
+			synchronized (UPDATE_LOCK) {
+				if (!Thread.currentThread().isInterrupted())
+					summary = updateAllWidgets();
+			}
+		} catch (RuntimeException exception) {
+			Log.e(TAG, "Widget update job failed", exception);
+			retry = true;
+		}
+
+		synchronized (workerLock) {
+			if (workers.get(jobId) != worker)
+				return;
+			workers.remove(jobId);
+			if (worker.isInterrupted())
+				return;
+
+			jobFinished(params, retry);
+			if (retry)
+				return;
+			if (summary == null || !summary.hasWidgets) {
+				WidgetUpdateScheduler.cancelIfNoWidgets(this);
+				return;
+			}
+			if (WidgetBase.hasCalendarPermission(this)) {
+				WidgetUpdateScheduler.scheduleCalendarChangeMonitoring(this);
+				WidgetUpdateScheduler.scheduleNextEventRefresh(this,
+						summary.nextUpdate);
+			} else
+				WidgetUpdateScheduler.cancelBackgroundRefreshes(this);
 		}
 	}
 
-	private void updateWidget(Intent intent, int widgetId, AppWidgetManager manager,
-			AppWidgetProviderInfo widgetInfo) {
+	private UpdateSummary updateAllWidgets() {
+		final AppWidgetManager manager = AppWidgetManager.getInstance(this);
+		final List<Integer> widgetIds = new ArrayList<Integer>();
+		for (AppWidgetProviderInfo provider : manager.getInstalledProviders())
+			if (getPackageName().equals(provider.provider.getPackageName()))
+				for (int id : manager.getAppWidgetIds(provider.provider))
+					widgetIds.add(id);
+
+		if (widgetIds.isEmpty())
+			return new UpdateSummary(false, 0);
+
+		long nextUpdate = Long.MAX_VALUE;
+		for (int widgetId : widgetIds) {
+			if (!WidgetBase.hasCalendarPermission(this)) {
+				WidgetBase.showPermissionRequired(this, widgetId);
+				continue;
+			}
+			try {
+				nextUpdate = Math.min(nextUpdate, updateWidget(widgetId,
+						manager));
+			} catch (SecurityException exception) {
+				if (WidgetBase.hasCalendarPermission(this))
+					throw exception;
+				Log.w(TAG, "Calendar permission was revoked during an update",
+						exception);
+				WidgetBase.showPermissionRequired(this, widgetId);
+			}
+		}
+		return new UpdateSummary(true,
+				nextUpdate == Long.MAX_VALUE ? 0 : nextUpdate);
+	}
+
+	private long updateWidget(int widgetId, AppWidgetManager manager) {
+		final AppWidgetProviderInfo widgetInfo = manager
+				.getAppWidgetInfo(widgetId);
+		if (widgetInfo == null)
+			return 0;
+
 		computeTimeRanges();
 		final WidgetInfo info = new WidgetInfo(widgetId, this);
 		final int maxLines = Integer.parseInt(info.lines);
@@ -213,30 +303,26 @@ public final class WidgetService extends IntentService {
 		}
 
 		final int opacityPercent = (int) (100 * info.opacity);
-        widget.setInt(R.id.background, "setImageLevel", opacityPercent);
+		widget.setInt(R.id.background, "setImageLevel", opacityPercent);
 
 		manager.updateAppWidget(widgetId, widget);
-		scheduleNextUpdate(agendaEvents, intent);
+		return getNextUpdate(agendaEvents);
 	}
 
-	private void scheduleNextUpdate(final List<Event> search,
-			final Intent intent) {
+	private long getNextUpdate(final List<Event> search) {
 		long nextUpdate = tomorrowStart;
 		for (Event event : search)
 			if (!event.allDay && event.endMillis < nextUpdate)
 				nextUpdate = event.endMillis;
-
-		PendingIntent pending = PendingIntent.getService(this, 0, intent,
-				PendingIntent.FLAG_IMMUTABLE);
-		AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-		alarmManager.cancel(pending);
-		alarmManager.set(AlarmManager.RTC, nextUpdate + 1000, pending);
+		return nextUpdate + 1000;
 	}
 
 	private Event readEvent(final Cursor cursor, final WidgetInfo info) {
 		if (!cursor.moveToNext())
 			return null; // no next item
-		if (!info.calendars.get(cursor.getInt(COL_CALENDAR)).enabled)
+		WidgetInfo.CalendarPreferences calendar = info.calendars.get(
+				cursor.getInt(COL_CALENDAR));
+		if (calendar == null || !calendar.enabled)
 			return null; // Calendar is disabled
 
 		final Event event = new Event();
@@ -292,9 +378,21 @@ public final class WidgetService extends IntentService {
 				&& IS_EMPTY_PATTERN.matcher(event.location).find())
 			event.location = null;
 
-		event.color = cursor.getInt(COL_COLOR);
+		event.color = getEventColor(cursor, cursor.getInt(COL_COLOR),
+				calendar.holiday, info.holidayColor);
 		event.hasAlarm = cursor.getInt(COL_HAS_ALARM) == 1;
 		return event;
+	}
+
+	static int getEventColor(Cursor cursor, int calendarColor,
+			boolean holidayCalendar, int holidayColor) {
+		if (holidayCalendar)
+			return holidayColor;
+		int eventColorColumn = cursor
+				.getColumnIndex(CalendarContract.Events.EVENT_COLOR);
+		if (eventColorColumn < 0 || cursor.isNull(eventColorColumn))
+			return calendarColor;
+		return cursor.getInt(eventColorColumn);
 	}
 
 	private PendingIntent getOnClickPendingIntent(final int widgetId) {
@@ -309,20 +407,25 @@ public final class WidgetService extends IntentService {
 		final long start = todayStart - 1000 * 60 * 60 * 24;
 		final long end = start + SEARCH_DURATION;
 		
-		final String[] projection;
-		
-		if (Build.VERSION.SDK_INT < 14)
-			projection = new String[] { "title",
-			"color", "eventLocation", "allDay", "startDay", "endDay", "end",
-			"hasAlarm", "calendar_id", "begin" };
-		else
-			projection = new String[] { "title",
-				"calendar_color", "eventLocation", "allDay", "startDay", "endDay", "end",
-				"hasAlarm", "calendar_id", "begin" };
+		final String[] projection = new String[] { "title",
+				"calendar_color", "eventLocation", "allDay", "startDay",
+				"endDay", "end", "hasAlarm", "calendar_id", "begin" };
 		
 		final String uriString = String.format(CURSOR_FORMAT, start, end);
-		return getContentResolver().query(Uri.parse(uriString),
-				projection, null, null, CURSOR_SORT);
+		final Uri uri = Uri.parse(uriString);
+		final String[] colorProjection = new String[projection.length + 1];
+		System.arraycopy(projection, 0, colorProjection, 0,
+				projection.length);
+		colorProjection[projection.length] = CalendarContract.Events.EVENT_COLOR;
+		try {
+			return getContentResolver().query(uri, colorProjection, null,
+					null, CURSOR_SORT);
+		} catch (IllegalArgumentException exception) {
+			Log.w(TAG, "Calendar provider does not support event colors",
+					exception);
+		}
+		return getContentResolver().query(uri, projection, null, null,
+				CURSOR_SORT);
 	}
 
 	private void computeTimeRanges() {

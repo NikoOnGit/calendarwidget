@@ -33,9 +33,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.database.ContentObserver;
 import android.net.Uri;
-import android.os.Handler;
 import android.util.Log;
 import android.widget.RemoteViews;
 
@@ -45,7 +43,6 @@ import android.widget.RemoteViews;
  *         Base class for each widget
  */
 abstract class WidgetBase extends AppWidgetProvider {
-	private ContentObserver calendarInstancesObserver;
 	static final String TAG = "AgendaWidget";
 
 	@Override
@@ -63,20 +60,20 @@ abstract class WidgetBase extends AppWidgetProvider {
 	@Override
 	public void onEnabled(Context context) {
 		Log.d(TAG, "WidgetBase.onEnabled()");
-		if (hasCalendarPermission(context))
-			registerContentObserver(context);
 	}
 
 	@Override
 	public void onDisabled(Context context) {
 		Log.d(TAG, "WidgetBase.onDisabled()");
-		unregisterContentObserver(context);
+		WidgetUpdateScheduler.cancelIfNoWidgets(context);
 	}
 	
 	@Override
 	public void onDeleted(Context context, int[] appWidgetIds) {
+		WidgetUpdateScheduler.cancelLegacyAlarms(context, appWidgetIds);
 		for (final int widgetId : appWidgetIds)
 			WidgetInfo.delete(context, widgetId);
+		WidgetUpdateScheduler.cancelIfNoWidgets(context);
 	}
 
 	@Override
@@ -86,18 +83,12 @@ abstract class WidgetBase extends AppWidgetProvider {
 		if (!hasCalendarPermission(context)) {
 			for (int widgetId : ids)
 				showPermissionRequired(context, widgetId);
+			WidgetUpdateScheduler.cancelBackgroundRefreshes(context);
+			WidgetUpdateScheduler.requestRefresh(context);
 			return;
 		}
 
-		unregisterContentObserver(context);
-		registerContentObserver(context);
-
-		for (int appWidgetId : ids) {
-			Intent intent = new Intent("update", Uri.parse("widget://"
-					+ appWidgetId), context, WidgetService.class);
-			Log.d(TAG, "Sending " + intent);
-			context.startService(intent);
-		}
+		WidgetUpdateScheduler.requestRefresh(context);
 	}
 
 	static boolean hasCalendarPermission(Context context) {
@@ -122,32 +113,4 @@ abstract class WidgetBase extends AppWidgetProvider {
 		manager.updateAppWidget(widgetId, widget);
 	}
 
-	private void unregisterContentObserver(Context context) {
-		Log.d(TAG, "WidgetBase.unregisterContentObserver()");
-		if (calendarInstancesObserver != null)
-			context.getContentResolver().unregisterContentObserver(
-					calendarInstancesObserver);
-	}
-
-	private void registerContentObserver(final Context context) {
-		if (calendarInstancesObserver == null) {
-			final ComponentName name = new ComponentName(context,
-					this.getClass());
-
-			calendarInstancesObserver = new ContentObserver(new Handler()) {
-				@Override
-				public void onChange(boolean selfChange) {
-					Log.d(TAG, "ContentObserver.onChange()");
-					AppWidgetManager m = AppWidgetManager.getInstance(context);
-					int[] ids = m.getAppWidgetIds(name);
-					onUpdate(context, m, ids);
-				}
-			};
-		}
-		Log.d(TAG, "WidgetBase.registerContentObserver()");
-		String uriString = "content://com.android.calendar";
-		Uri instancesUri = Uri.parse(uriString);
-		context.getContentResolver().registerContentObserver(instancesUri,
-				true, calendarInstancesObserver);
-	}
 }

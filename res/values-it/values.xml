@@ -90,10 +90,22 @@
 		<item>Occoltare</item>
 	</string-array>
 
-	<string name="settings_calendar_color">Mostrare il colore del calendario</string>
-	<string name="settings_calendar_color_show">Mostrare il colore del calendario vicino agli
-		eventi.</string>
-	<string name="settings_calendar_color_hide">Non visualizzare il colore del calendario.</string>
+	<string name="settings_calendar_color">Mostra i colori degli eventi</string>
+	<string name="settings_calendar_color_show">Mostra il colore dell\'evento accanto agli eventi.</string>
+	<string name="settings_calendar_color_hide">Non mostrare i colori degli eventi.</string>
+	<string name="settings_holiday_color">Colore delle festività</string>
+	<string name="settings_holiday_color_summary">Colore per i calendari delle festività selezionati: %s</string>
+	<string name="settings_holiday_calendar">Usa il colore delle festività per %s</string>
+	<string name="settings_holiday_calendar_show">Gli eventi di questo calendario usano il colore delle festività selezionato.</string>
+	<string name="settings_holiday_calendar_hide">Gli eventi di questo calendario mantengono il colore dell\'evento o del calendario.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Rosso</item>
+		<item>Arancione</item>
+		<item>Giallo</item>
+		<item>Verde</item>
+		<item>Blu</item>
+		<item>Viola</item>
+	</string-array>
 
 	<string name="settings_tommorow_yesterday">\"Domani\" e \"Ieri\"</string>
 	<string name="settings_tommorow_yesterday_yes">Contrassegnare eventi di domani e di ieri come

@@ -96,15 +96,14 @@ public final class CalendarPermissionActivity extends Activity {
 		if (isFinishing())
 			return;
 		AppWidgetManager manager = AppWidgetManager.getInstance(this);
+		boolean hasWidgets = false;
 		for (AppWidgetProviderInfo provider : manager.getInstalledProviders()) {
 			if (!getPackageName().equals(provider.provider.getPackageName()))
 				continue;
-			for (int id : manager.getAppWidgetIds(provider.provider)) {
-				Intent intent = new Intent("update", Uri.parse("widget://" + id),
-						this, WidgetService.class);
-				startService(intent);
-			}
+			hasWidgets |= manager.getAppWidgetIds(provider.provider).length > 0;
 		}
+		if (hasWidgets)
+			WidgetUpdateScheduler.requestRefresh(this);
 		finish();
 	}
 }

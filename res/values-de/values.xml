@@ -88,9 +88,22 @@
 		<item>Verstecken</item>
 	</string-array>
 
-	<string name="settings_calendar_color">Kalenderfarbe anzeigen</string>
-	<string name="settings_calendar_color_show">Farbe neben Ereignissen anzeigen.</string>
-	<string name="settings_calendar_color_hide">Kalenderfarbe nicht anzeigen.</string>
+	<string name="settings_calendar_color">Terminfarben anzeigen</string>
+	<string name="settings_calendar_color_show">Terminfarbe neben Terminen anzeigen.</string>
+	<string name="settings_calendar_color_hide">Keine Terminfarben anzeigen.</string>
+	<string name="settings_holiday_color">Feiertagsfarbe</string>
+	<string name="settings_holiday_color_summary">Farbe für ausgewählte Feiertagskalender: %s</string>
+	<string name="settings_holiday_calendar">Feiertagsfarbe für %s verwenden</string>
+	<string name="settings_holiday_calendar_show">Termine aus diesem Kalender verwenden die ausgewählte Feiertagsfarbe.</string>
+	<string name="settings_holiday_calendar_hide">Termine aus diesem Kalender behalten ihre Termin- oder Kalenderfarbe.</string>
+	<string-array name="settings_holiday_color_entries">
+		<item>Rot</item>
+		<item>Orange</item>
+		<item>Gelb</item>
+		<item>Grün</item>
+		<item>Blau</item>
+		<item>Lila</item>
+	</string-array>
 
 	<string name="settings_tommorow_yesterday">\"Morgen\" und \"gestern\"</string>
 	<string name="settings_tommorow_yesterday_yes">Morgige und gestrige Ereignisse als solche
